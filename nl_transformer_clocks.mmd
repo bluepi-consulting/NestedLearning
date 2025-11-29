@@ -1,0 +1,34 @@
+graph TD
+    subgraph Transformer Block
+        direction LR
+        
+        subgraph Attention [Multi-Head Attention]
+            direction TB
+            Q[Q <br/>(C=1)]
+            K[K <br/>(C=1)]
+            V[V <br/>(C=1)]
+            O[Output Projection <br/>(C=8)]
+            
+            Q & K & V --> AttnCalc(Attention Calculation)
+            AttnCalc --> O
+        end
+        
+        subgraph FFN [Feed Forward Network]
+            direction TB
+            FFN1[FFN-1 <br/>(C=64)]
+            FFN2[FFN-2 <br/>(C=64)]
+            
+            FFN1 --> FFN2
+        end
+        
+        Attention --> AddNorm1(Add & Norm)
+        AddNorm1 --> FFN
+        FFN --> AddNorm2(Add & Norm)
+    end
+
+    style Q fill:#f9f,stroke:#333
+    style K fill:#f9f,stroke:#333
+    style V fill:#f9f,stroke:#333
+    style O fill:#bbf,stroke:#333
+    style FFN1 fill:#bfb,stroke:#333
+    style FFN2 fill:#bfb,stroke:#333

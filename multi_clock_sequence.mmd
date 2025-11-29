@@ -1,0 +1,43 @@
+sequenceDiagram
+    participant Train as Training Loop
+    participant Sched as Scheduler
+    participant B1 as Block 1<br/>(C=1)
+    participant B2 as Block 2<br/>(C=16)
+    participant B3 as Block 3<br/>(C=128)
+
+    Note over Train,B3: Step t = 127
+
+    Train->>Train: Forward + backward()
+    Train->>Sched: scheduled_step()
+
+    rect rgb(200, 220, 255)
+    Sched->>B1: Accumulate gradients
+    B1->>B1: accum[θ] += ∇θ
+    Sched->>Sched: Check (127+1) % 1 == 0
+    Note over Sched: Yes! Update due
+    Sched->>B1: Apply projection + AdamW
+    B1->>B1: Update weights
+    end
+
+    rect rgb(200, 220, 255)
+    Sched->>B2: Accumulate gradients
+    B2->>B2: accum[θ] += ∇θ
+    Sched->>Sched: Check (127+1) % 16 == 0
+    Note over Sched: Yes! Update due
+    Sched->>B2: Apply projection + AdamW
+    B2->>B2: Update weights
+    end
+
+    rect rgb(200, 220, 255)
+    Sched->>B3: Accumulate gradients
+    B3->>B3: accum[θ] += ∇θ
+    Sched->>Sched: Check (127+1) % 128 == 0
+    Note over Sched: Yes! Update due
+    Sched->>B3: Apply projection + AdamW
+    B3->>B3: Update weights
+    end
+
+    Sched->>Sched: global_step = 128
+    Sched-->>Train: Done
+
+    Note over Train,B3: Next step: t = 128
